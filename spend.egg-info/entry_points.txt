@@ -1,0 +1,2 @@
+[console_scripts]
+spend = spend.cli:main

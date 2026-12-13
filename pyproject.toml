@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spend"
+version = "1.0.0"
+description = "A command-line expense tracker"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Giorgi Tvildiani" }]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+spend = "spend.cli:main"
+
+[tool.setuptools]
+packages = ["spend"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
