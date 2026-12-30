@@ -1,17 +1,7 @@
-"""What an expense is.
+"""What an expense is, and the rules it must follow.
 
-Milestone 1 - your task: write the Expense dataclass here.
-
-Fields:
-    amount       money spent        (not float - why?)
-    category     e.g. "food"        (required, store lowercase, not empty)
-    description  optional text      (default "")
-    date         day of the expense (default: today - use field(default_factory=...))
-    id           int or None        (the database sets it later)
-
-Rules (check them in __post_init__):
-    amount must be > 0            -> otherwise raise ValueError
-    category must not be empty    -> otherwise raise ValueError
+The amount must be greater than 0 and the category must not be empty.
+Anything else raises ValueError.
 """
 import datetime
 from dataclasses import dataclass, field

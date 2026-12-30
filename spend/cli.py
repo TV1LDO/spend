@@ -4,6 +4,7 @@ import csv
 import datetime
 import sys
 
+from .importer import load_own_words, only_new, read_expenses
 from .models import Expense
 from .storage import connect, add_expense, list_expenses, delete_expense
 from .reports import category_report
@@ -87,6 +88,20 @@ def cmd_export(conn, args) -> int:
     return 0
 
 
+def cmd_import(conn, args) -> int:
+    found = read_expenses(args.file, args.date_col, args.amount_col, args.desc_col, load_own_words())
+    new = only_new(found, list_expenses(conn))
+    if args.dry_run:
+        for e in new:
+            print(f"{e.date}  {e.amount:>10.2f}  {e.category:<14} {e.description}".rstrip())
+        print(f"Would import {len(new)}, skip {len(found) - len(new)} already saved")
+        return 0
+    for e in new:
+        add_expense(conn, e)
+    print(f"Imported {len(new)}, skipped {len(found) - len(new)} already saved")
+    return 0
+
+
 def cmd_delete(conn, args) -> int:
     if delete_expense(conn, args.id):
         print(f"Deleted #{args.id}")
@@ -127,6 +142,14 @@ def build_parser():
     export.add_argument("--month", help="only this month, YYYY-MM")
     export.set_defaults(func=cmd_export)
 
+    imp = sub.add_parser("import", help="add expenses from a bank's CSV file")
+    imp.add_argument("file", help="e.g. bank.csv")
+    imp.add_argument("--date-col", default="date", help="name of the date column")
+    imp.add_argument("--amount-col", default="amount", help="name of the amount column")
+    imp.add_argument("--desc-col", default="description", help="name of the description column")
+    imp.add_argument("--dry-run", action="store_true", help="show the result without saving")
+    imp.set_defaults(func=cmd_import)
+
     delete = sub.add_parser("delete", help="delete an expense by id")
     delete.add_argument("id", type=int, help="the expense id shown by 'list'")
     delete.set_defaults(func=cmd_delete)
@@ -137,6 +160,9 @@ def build_parser():
 def main(argv=None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    # When output goes through a pipe on Windows, Georgian letters may not fit: print ? instead of crashing
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
     conn = connect(args.db)
     try:
         return args.func(conn, args)
