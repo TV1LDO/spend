@@ -48,7 +48,13 @@ This installs the `spend` command.
 | `spend export FILE.csv [--month YYYY-MM]` | Save expenses to a CSV file |
 | `spend delete ID` | Delete an expense by its id |
 
-All commands accept `--db PATH` to use a different database file (default: `expenses.db` in the current folder).
+To use a different database file, put `--db PATH` before the command (default: `expenses.db` in the current folder):
+
+```bash
+spend --db my.db add 5 food
+```
+
+`example.csv` shows what an export looks like (made-up data).
 
 ## Project structure
 
